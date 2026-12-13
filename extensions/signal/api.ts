@@ -1,3 +1,5 @@
+import { createLazyRuntimeMethod, createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
+
 export { signalPlugin } from "./src/channel.js";
 export { signalSetupPlugin } from "./src/channel.setup.js";
 export {
@@ -27,13 +29,13 @@ export {
 } from "./src/identity.js";
 export { installSignalCli, type SignalInstallResult } from "./src/install-signal-cli.js";
 export { signalMessageActions } from "./src/message-actions.js";
-export { type MonitorSignalOpts, monitorSignalProvider } from "./src/monitor.js";
+export type { MonitorSignalOpts } from "./src/monitor.js";
 export { looksLikeSignalTargetId, normalizeSignalMessagingTarget } from "./src/normalize.js";
 export {
   type ResolvedSignalOutboundTarget,
   resolveSignalOutboundTarget,
 } from "./src/outbound-session.js";
-export { probeSignal, type SignalProbe } from "./src/probe.js";
+export type { SignalProbe } from "./src/probe.js";
 export {
   type ResolvedSignalReactionLevel,
   resolveSignalReactionLevel,
@@ -63,3 +65,16 @@ export {
   type SignalTransportProbeResult,
   writeSignalAccountTransport,
 } from "./src/setup-transport.js";
+
+const loadSignalMonitorRuntime = createLazyRuntimeModule(() => import("./src/monitor.js"));
+const loadSignalProbeRuntime = createLazyRuntimeModule(() => import("./src/probe.js"));
+
+export const monitorSignalProvider = createLazyRuntimeMethod(
+  loadSignalMonitorRuntime,
+  (runtime) => runtime.monitorSignalProvider,
+);
+
+export const probeSignal = createLazyRuntimeMethod(
+  loadSignalProbeRuntime,
+  (runtime) => runtime.probeSignal,
+);
